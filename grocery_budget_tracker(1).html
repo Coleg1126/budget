@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Budget Tracker" />
+  <title>Simple Budget Tracker</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --good: #16a34a;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #dbeafe 0%, var(--bg) 260px);
+      color: var(--text);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 14px 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding-top: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin: 0;
+      letter-spacing: -0.04em;
+    }
+
+    .month-label {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 700;
+      background: rgba(255,255,255,.75);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.85);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,.9);
+    }
+
+    .summary-card {
+      padding: 20px;
+    }
+
+    .big-number {
+      font-size: 42px;
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: -0.06em;
+      margin: 8px 0 6px;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .mini {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .mini-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 5px;
+    }
+
+    .mini-value {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .progress-wrap {
+      margin-top: 16px;
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width .25s ease, background .25s ease;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 750;
+      color: #374151;
+      margin: 0 0 7px;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      border-radius: 15px;
+      padding: 14px 13px;
+      font-size: 17px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+      background: #fff;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .full { margin-bottom: 12px; }
+
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 15px 14px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .05s ease, opacity .2s ease, background .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active { transform: scale(.98); }
+
+    .primary {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 10px 20px rgba(37,99,235,.22);
+    }
+
+    .primary:hover { background: var(--primary-dark); }
+
+    .secondary {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-title h2 {
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .tiny-btn {
+      padding: 8px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      box-shadow: none;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .history {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 10px;
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    .entry {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .entry-main {
+      min-width: 0;
+    }
+
+    .entry-title {
+      font-weight: 800;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .entry-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-amount {
+      font-size: 18px;
+      font-weight: 850;
+      margin-bottom: 6px;
+      text-align: right;
+    }
+
+    .delete {
+      padding: 7px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      background: #fee2e2;
+      color: #991b1b;
+      box-shadow: none;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 800;
+      color: #374151;
+      background: #e5e7eb;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .tip {
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .settings-panel {
+      display: none;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .settings-panel.show { display: block; }
+
+    @media (max-width: 380px) {
+      .big-number { font-size: 36px; }
+      .row, .grid, .actions { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div>
+        <h1>Budget Tracker</h1>
+        <div class="subtle">Quick spending log</div>
+      </div>
+      <div class="month-label" id="monthLabel">This Month</div>
+    </div>
+
+    <section class="card summary-card">
+      <div class="subtle">Spent this month</div>
+      <div class="big-number" id="spentTotal">$0.00</div>
+      <div class="subtle" id="budgetLine">of $1,500.00 monthly budget</div>
+
+      <div class="progress-wrap" aria-label="Budget progress">
+        <div class="progress" id="progressBar"></div>
+      </div>
+
+      <div class="grid">
+        <div class="mini">
+          <div class="mini-label">Remaining</div>
+          <div class="mini-value" id="remainingTotal">$1,500</div>
+        </div>
+        <div class="mini">
+          <div class="mini-label">Days Left</div>
+          <div class="mini-value" id="daysLeft">0</div>
+        </div>
+        <div class="mini">
+          <div class="mini-label">Daily Pace</div>
+          <div class="mini-value" id="dailyPace">$0</div>
+        </div>
+        <div class="mini">
+          <div class="mini-label">Trip Idea</div>
+          <div class="mini-value" id="tripIdea">$0</div>
+        </div>
+      </div>
+
+      <div class="tip" id="suggestionText">Add your first purchase to get a suggestion.</div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <h2>Add Purchase</h2>
+        <button class="tiny-btn" id="settingsToggle" type="button">Settings</button>
+      </div>
+
+      <form id="entryForm">
+        <div class="row">
+          <div>
+            <label for="amount">Amount</label>
+            <input id="amount" inputmode="decimal" placeholder="0.00" autocomplete="off" />
+          </div>
+          <div>
+            <label for="category">Category</label>
+            <select id="category">
+              <option>Groceries</option>
+              <option>Household</option>
+              <option>Eating Out</option>
+              <option>Gas</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="full">
+          <label for="note">Note, optional</label>
+          <input id="note" placeholder="Costco, Walmart, Smith's..." autocomplete="off" />
+        </div>
+        <button class="primary" type="submit">Add Purchase</button>
+      </form>
+
+      <div class="settings-panel" id="settingsPanel">
+        <div class="row">
+          <div>
+            <label for="monthlyBudget">Monthly Budget</label>
+            <input id="monthlyBudget" inputmode="decimal" />
+          </div>
+          <div>
+            <label for="tripsPerMonth">Normal Trips / Month</label>
+            <input id="tripsPerMonth" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="saveSettings" type="button">Save Settings</button>
+          <button class="danger" id="clearMonth" type="button">Clear This Month</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <h2>History</h2>
+        <div class="history-actions">
+          <button class="tiny-btn" id="emailBtn" type="button">Email Summary</button>
+          <button class="tiny-btn" id="exportBtn" type="button">Copy Summary</button>
+        </div>
+      </div>
+      <div class="history" id="historyList"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'simple_monthly_budget_tracker_v1';
+
+    const state = loadState();
+
+    const els = {
+      monthLabel: document.getElementById('monthLabel'),
+      spentTotal: document.getElementById('spentTotal'),
+      budgetLine: document.getElementById('budgetLine'),
+      remainingTotal: document.getElementById('remainingTotal'),
+      daysLeft: document.getElementById('daysLeft'),
+      dailyPace: document.getElementById('dailyPace'),
+      tripIdea: document.getElementById('tripIdea'),
+      suggestionText: document.getElementById('suggestionText'),
+      progressBar: document.getElementById('progressBar'),
+      form: document.getElementById('entryForm'),
+      amount: document.getElementById('amount'),
+      category: document.getElementById('category'),
+      note: document.getElementById('note'),
+      historyList: document.getElementById('historyList'),
+      settingsToggle: document.getElementById('settingsToggle'),
+      settingsPanel: document.getElementById('settingsPanel'),
+      monthlyBudget: document.getElementById('monthlyBudget'),
+      tripsPerMonth: document.getElementById('tripsPerMonth'),
+      saveSettings: document.getElementById('saveSettings'),
+      clearMonth: document.getElementById('clearMonth'),
+      exportBtn: document.getElementById('exportBtn'),
+      emailBtn: document.getElementById('emailBtn')
+    };
+
+    els.form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const amount = parseMoney(els.amount.value);
+      if (!amount || amount <= 0) {
+        alert('Enter an amount first.');
+        els.amount.focus();
+        return;
+      }
+
+      state.entries.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        amount,
+        category: els.category.value,
+        note: els.note.value.trim(),
+        date: new Date().toISOString()
+      });
+
+      els.amount.value = '';
+      els.note.value = '';
+      saveState();
+      render();
+      els.amount.focus();
+    });
+
+    els.settingsToggle.addEventListener('click', () => {
+      els.settingsPanel.classList.toggle('show');
+    });
+
+    els.saveSettings.addEventListener('click', () => {
+      const budget = parseMoney(els.monthlyBudget.value);
+      const trips = parseInt(els.tripsPerMonth.value, 10);
+      if (!budget || budget <= 0) {
+        alert('Enter a monthly budget greater than $0.');
+        return;
+      }
+      state.monthlyBudget = budget;
+      state.tripsPerMonth = Math.max(1, trips || 4);
+      saveState();
+      render();
+    });
+
+    els.clearMonth.addEventListener('click', () => {
+      if (!confirm('Clear all purchases for this month?')) return;
+      const currentKey = getMonthKey(new Date());
+      state.entries = state.entries.filter(entry => getMonthKey(new Date(entry.date)) !== currentKey);
+      saveState();
+      render();
+    });
+
+    els.emailBtn.addEventListener('click', () => {
+      const now = new Date();
+      const monthName = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      const subject = `${monthName} Budget Summary`;
+      const body = buildSummaryText();
+      const mailto = `mailto:coleg1126@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailto;
+    });
+
+    els.exportBtn.addEventListener('click', async () => {
+      const summary = buildSummaryText();
+      try {
+        await navigator.clipboard.writeText(summary);
+        alert('Summary copied.');
+      } catch {
+        prompt('Copy this summary:', summary);
+      }
+    });
+
+    function loadState() {
+      const fallback = {
+        monthlyBudget: 1500,
+        tripsPerMonth: 4,
+        entries: []
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return { ...fallback, ...saved, entries: Array.isArray(saved?.entries) ? saved.entries : [] };
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      const now = new Date();
+      const monthEntries = getMonthEntries(now);
+      const spent = monthEntries.reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      const remaining = state.monthlyBudget - spent;
+      const daysLeft = getDaysLeftInMonth(now);
+      const dailyPace = remaining > 0 ? remaining / Math.max(1, daysLeft) : 0;
+      const suggestedTrip = getSuggestedTripAmount(remaining, monthEntries.length, now);
+      const percent = Math.max(0, Math.min(100, (spent / state.monthlyBudget) * 100));
+
+      els.monthLabel.textContent = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      els.spentTotal.textContent = formatMoney(spent);
+      els.budgetLine.textContent = `of ${formatMoney(state.monthlyBudget)} monthly budget`;
+      els.remainingTotal.textContent = formatMoney(remaining);
+      els.daysLeft.textContent = String(daysLeft);
+      els.dailyPace.textContent = formatMoney(dailyPace);
+      els.tripIdea.textContent = formatMoney(suggestedTrip);
+      els.progressBar.style.width = `${percent}%`;
+      els.monthlyBudget.value = state.monthlyBudget;
+      els.tripsPerMonth.value = state.tripsPerMonth;
+
+      if (percent >= 100) els.progressBar.style.background = 'var(--bad)';
+      else if (percent >= 80) els.progressBar.style.background = 'var(--warn)';
+      else els.progressBar.style.background = 'var(--primary)';
+
+      els.suggestionText.textContent = buildSuggestion(spent, remaining, daysLeft, suggestedTrip);
+      renderHistory(monthEntries);
+    }
+
+    function renderHistory(entries) {
+      els.historyList.innerHTML = '';
+      if (!entries.length) {
+        els.historyList.innerHTML = '<div class="empty">No purchases added this month yet.</div>';
+        return;
+      }
+
+      entries
+        .slice()
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .forEach(entry => {
+          const row = document.createElement('div');
+          row.className = 'entry';
+          const date = new Date(entry.date);
+          row.innerHTML = `
+            <div class="entry-main">
+              <div class="entry-title">
+                <span>${escapeHtml(entry.category)}</span>
+                ${entry.note ? `<span class="pill">${escapeHtml(entry.note)}</span>` : ''}
+              </div>
+              <div class="entry-meta">${date.toLocaleDateString()} at ${date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div>
+            </div>
+            <div>
+              <div class="entry-amount">${formatMoney(entry.amount)}</div>
+              <button class="delete" type="button" data-id="${entry.id}">Delete</button>
+            </div>
+          `;
+          els.historyList.appendChild(row);
+        });
+
+      els.historyList.querySelectorAll('.delete').forEach(button => {
+        button.addEventListener('click', () => {
+          state.entries = state.entries.filter(entry => entry.id !== button.dataset.id);
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function getMonthEntries(date) {
+      const key = getMonthKey(date);
+      return state.entries.filter(entry => getMonthKey(new Date(entry.date)) === key);
+    }
+
+    function getMonthKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getDaysLeftInMonth(date) {
+      const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+      return Math.max(0, lastDay - date.getDate() + 1);
+    }
+
+    function getSuggestedTripAmount(remaining, entriesThisMonthCount, now) {
+      if (remaining <= 0) return 0;
+      const dayOfMonth = now.getDate();
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const monthProgress = dayOfMonth / daysInMonth;
+      const estimatedTripsUsed = Math.max(entriesThisMonthCount, Math.round(state.tripsPerMonth * monthProgress));
+      const tripsLeft = Math.max(1, state.tripsPerMonth - estimatedTripsUsed + 1);
+      return remaining / tripsLeft;
+    }
+
+    function buildSuggestion(spent, remaining, daysLeft, suggestedTrip) {
+      if (remaining < 0) {
+        return `You are ${formatMoney(Math.abs(remaining))} over budget. For the rest of the month, try to keep trips as low as possible.`;
+      }
+      if (spent === 0) {
+        return `You have the full ${formatMoney(state.monthlyBudget)} left. Based on ${state.tripsPerMonth} normal trips per month, a good trip target is around ${formatMoney(suggestedTrip)}.`;
+      }
+      return `You have ${formatMoney(remaining)} left for ${daysLeft} day${daysLeft === 1 ? '' : 's'}. A reasonable target for this trip is around ${formatMoney(suggestedTrip)}.`;
+    }
+
+    function buildSummaryText() {
+      const now = new Date();
+      const entries = getMonthEntries(now);
+      const spent = entries.reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      const remaining = state.monthlyBudget - spent;
+      const categoryTotals = entries.reduce((totals, entry) => {
+        totals[entry.category] = (totals[entry.category] || 0) + Number(entry.amount || 0);
+        return totals;
+      }, {});
+
+      const lines = [
+        `${now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })} Budget Summary`,
+        `Spent: ${formatMoney(spent)}`,
+        `Budget: ${formatMoney(state.monthlyBudget)}`,
+        `Remaining: ${formatMoney(remaining)}`,
+        ''
+      ];
+
+      if (Object.keys(categoryTotals).length) {
+        lines.push('Category totals:');
+        Object.entries(categoryTotals)
+          .sort((a, b) => b[1] - a[1])
+          .forEach(([category, amount]) => lines.push(`${category}: ${formatMoney(amount)}`));
+        lines.push('');
+      }
+
+      lines.push('Purchases:');
+      if (!entries.length) {
+        lines.push('No purchases added this month.');
+      } else {
+        entries
+          .slice()
+          .sort((a, b) => new Date(a.date) - new Date(b.date))
+          .forEach(entry => {
+            const date = new Date(entry.date).toLocaleDateString();
+            lines.push(`${date} - ${entry.category} - ${formatMoney(entry.amount)}${entry.note ? ` - ${entry.note}` : ''}`);
+          });
+      }
+      return lines.join('\n');
+    }
+
+    function parseMoney(value) {
+      const cleaned = String(value).replace(/[^0-9.]/g, '');
+      const number = Number(cleaned);
+      return Number.isFinite(number) ? Math.round(number * 100) / 100 : 0;
+    }
+
+    function formatMoney(value) {
+      const negative = Number(value) < 0;
+      const amount = Math.abs(Number(value) || 0);
+      const formatted = amount.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+      return negative ? `-${formatted}` : formatted;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    render();
+  </script>
+</body>
+</html>
